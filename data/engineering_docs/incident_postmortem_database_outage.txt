@@ -1,0 +1,12 @@
+# INCIDENT POST-MORTEM: POSTGRESQL CONNECTION POOL EXHAUSTION
+
+## INCIDENT SUMMARY
+On 2026-07-14, high API query volume caused database connection pool exhaustion resulting in HTTP 500 errors across the API Gateway.
+
+## ROOT CAUSE
+A missing database connection release in the background report generator leaked unclosed connections under heavy load.
+
+## RECOMMENDED ACTION & PLAYBOOK
+1. Restart PgBouncer service instances (`systemctl restart pgbouncer`).
+2. Increase max_client_conn setting in `/etc/pgbouncer/pgbouncer.ini`.
+3. Ensure all SQLAlchemy sessions use explicit context management (`with session_scope() as session:`).

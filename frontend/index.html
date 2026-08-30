@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering Intelligence Hub</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <div class="logo-badge">Dev</div>
+            <div class="brand-text">
+                <h1>Engineering Intelligence Hub</h1>
+                <span>Code, Architecture & Incident Post-Mortem RAG</span>
+            </div>
+        </div>
+        <div id="status-text" style="font-size: 0.8rem; color: var(--accent-indigo);">Online (Dev RAG Ready)</div>
+    </header>
+
+    <main>
+        <div class="card">
+            <div class="card-title">
+                <span>Developer Onboarding & Troubleshooting Query Console</span>
+                <span style="font-size: 0.75rem; color: var(--text-secondary);">Repo & Doc RAG Search</span>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="query-input" class="search-input" placeholder="Ask about microservice architecture, database outage post-mortems, or API routing..." value="How do we handle database connection pool outages and what is the troubleshooting protocol?">
+                <button id="search-btn" class="btn">Query Dev Hub</button>
+            </div>
+        </div>
+
+        <div id="results-container" style="display: none; flex-direction: column; gap: 1.5rem;">
+            <div class="card">
+                <div class="card-title"><span>Recommended Action & Playbook Step</span></div>
+                <div id="action-text" class="action-box"></div>
+                <div id="answer-text" class="answer-box"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span>Matched Code Repos & Architecture Docs</span></div>
+                <div id="citations-list" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer>Engineering Intelligence Hub &bull; Onboarding, Code & Incident RAG Engine</footer>
+    <script>
+        document.getElementById("search-btn").addEventListener("click", async () => {
+            const query = document.getElementById("query-input").value.trim();
+            if (!query) return;
+
+            const searchBtn = document.getElementById("search-btn");
+            searchBtn.textContent = "Querying...";
+            searchBtn.disabled = true;
+
+            try {
+                const res = await fetch("/api/query", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await res.json();
+                document.getElementById("results-container").style.display = "flex";
+                document.getElementById("action-text").textContent = `Recommended Action: ${data.recommended_action}`;
+                document.getElementById("answer-text").textContent = data.contextual_answer;
+
+                const citList = document.getElementById("citations-list");
+                citList.innerHTML = "";
+
+                data.citations.forEach(c => {
+                    const card = document.createElement("div");
+                    card.className = "citation-card";
+                    card.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 0.85rem;">
+                            <span>${c.doc_name} (${c.section})</span>
+                            <span style="color: var(--accent-indigo);">${c.doc_type}</span>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); font-family: monospace;">${c.code_snippet}</div>
+                    `;
+                    citList.appendChild(card);
+                });
+
+            } catch (e) {
+                alert("Error querying Dev RAG.");
+            } finally {
+                searchBtn.textContent = "Query Dev Hub";
+                searchBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
